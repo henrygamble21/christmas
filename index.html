@@ -1,10 +1,20 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Cousins Christmas | Secret gift exchange</title>
 <style>
 body{background:#f6f5ed;color:#243b2e;font-family:Georgia,'Times New Roman',serif;margin:0;padding:26px 14px}main{max-width:520px;margin:35px auto;text-align:center;padding:30px 20px;border:1px solid #a9b4a5;background:white}h1{font-size:32px;line-height:1.2;font-weight:normal;margin:14px 0 20px}p{font-size:18px;line-height:1.5}button{margin:12px 0;padding:11px 22px;font:16px Georgia,serif;border:1px solid #681e24;background:#9b2d35;color:white;cursor:pointer;border-radius:3px}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible{outline:2px solid #345c45;outline-offset:4px}.gift{font-size:38px}.eyebrow{font-size:14px;color:#647365}.name{font-size:29px;font-weight:bold;color:#9b2d35;margin:12px 0}.foot{font-size:13px;color:#647365;margin-top:24px}hr{border:0;border-top:1px solid #ddd;margin:25px auto;width:65%}
-</style></head><body><main class="card"><div class="eyebrow">Christmas 2026</div><div class="gift" aria-hidden="true">🎁</div><h1>Cousins Christmas<br>Gift Exchange</h1><section id="closed"><p>Your gift recipient is ready. Open your gift tag to find out who you drew.</p><button id="reveal">Reveal my recipient</button></section><section id="opened" hidden aria-live="polite"><p>Your gift recipient is</p><div id="recipient" class="name"></div><p>Pack a gift in the sleigh and keep your assignment a secret!</p><hr><p>Merry Christmas!</p></section><div id="status" class="foot">Keep your individual link private.</div></main><script>
+</style></head><body><main class="card"><div class="eyebrow">Christmas 2026</div><div class="gift" aria-hidden="true">🎁</div><h1>Cousins Christmas<br>Gift Exchange</h1><section id="closed"><p id="greeting" hidden></p><p>Your gift recipient is ready. Open your gift tag to find out who you drew.</p><button id="reveal">Reveal my recipient</button></section><section id="opened" hidden aria-live="polite"><p>Your gift recipient is</p><div id="recipient" class="name"></div><p>Pack a gift in the sleigh and keep your assignment a secret!</p><hr><p>Merry Christmas!</p></section><div id="status" class="foot">Keep your individual link private.</div></main><script>
 const button = document.getElementById('reveal'), status = document.getElementById('status');
 const decode = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
-const token = location.hash.slice(1);
+const [token, encodedName] = location.hash.slice(1).split('~', 2);
+if (encodedName && /^[A-Za-z0-9_-]{80,}$/.test(token)) {
+  try {
+    const name = decodeURIComponent(encodedName);
+    if (/^[\p{L}\p{M} .’'\-]{1,40}$/u.test(name)) {
+      const greeting = document.getElementById('greeting');
+      greeting.textContent = 'Hello ' + name;
+      greeting.hidden = false;
+    }
+  } catch {}
+}
 if (!token) {button.disabled=true; status.textContent='Please open the individual link you received.';}
 button.addEventListener('click', async () => {
   button.disabled=true;
